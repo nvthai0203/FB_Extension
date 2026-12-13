@@ -1,5 +1,7 @@
 /*
  * Structural hides driven by classes on <html> (set by content.js).
+ * Each rule also matches html:not(.fbc-ready): until content.js has read the
+ * settings, everything hideable stays hidden so nothing flashes on load.
  * Prefer exact aria-label matches: substring matches such as
  * [aria-label*="Tin" i] also catch "Bảng tin", "Thông tin", "Settings"…
  */
@@ -7,7 +9,11 @@
 html.fbc-hide-stories [data-pagelet="Stories"],
 html.fbc-hide-stories [aria-label="Stories"],
 html.fbc-hide-stories [aria-label="Tin"],
-html.fbc-hide-stories [aria-label="Story tray" i] {
+html.fbc-hide-stories [aria-label="Story tray" i],
+html:not(.fbc-ready) [data-pagelet="Stories"],
+html:not(.fbc-ready) [aria-label="Stories"],
+html:not(.fbc-ready) [aria-label="Tin"],
+html:not(.fbc-ready) [aria-label="Story tray" i] {
   display: none !important;
 }
 
@@ -16,13 +22,22 @@ html.fbc-hide-reels a[href^="/reels/?"],
 html.fbc-hide-reels a[href$="facebook.com/reels/"],
 html.fbc-hide-reels [aria-label="Reels"],
 html.fbc-hide-reels [aria-label="Reels and short videos" i],
-html.fbc-hide-reels [aria-label="Reels và video ngắn" i] {
+html.fbc-hide-reels [aria-label="Reels và video ngắn" i],
+html:not(.fbc-ready) a[href="/reels/"],
+html:not(.fbc-ready) a[href^="/reels/?"],
+html:not(.fbc-ready) a[href$="facebook.com/reels/"],
+html:not(.fbc-ready) [aria-label="Reels"],
+html:not(.fbc-ready) [aria-label="Reels and short videos" i],
+html:not(.fbc-ready) [aria-label="Reels và video ngắn" i] {
   display: none !important;
 }
 
 html.fbc-hide-right-rail [data-pagelet="RightRail"],
 html.fbc-hide-right-rail [data-pagelet="right_rail"],
-html.fbc-hide-right-rail div[role="complementary"] {
+html.fbc-hide-right-rail div[role="complementary"],
+html:not(.fbc-ready) [data-pagelet="RightRail"],
+html:not(.fbc-ready) [data-pagelet="right_rail"],
+html:not(.fbc-ready) div[role="complementary"] {
   display: none !important;
 }
 
@@ -30,20 +45,31 @@ html.fbc-hide-chat div[aria-label*="Chat" i][role="complementary"],
 html.fbc-hide-chat div[data-pagelet="ChatTab"],
 html.fbc-hide-chat #ChatTabsPagelet,
 html.fbc-hide-chat div[aria-label="New message"],
-html.fbc-hide-chat div[aria-label="Tin nhắn mới"] {
+html.fbc-hide-chat div[aria-label="Tin nhắn mới"],
+html:not(.fbc-ready) div[aria-label*="Chat" i][role="complementary"],
+html:not(.fbc-ready) div[data-pagelet="ChatTab"],
+html:not(.fbc-ready) #ChatTabsPagelet,
+html:not(.fbc-ready) div[aria-label="New message"],
+html:not(.fbc-ready) div[aria-label="Tin nhắn mới"] {
   display: none !important;
 }
 
 /* Only on the home route (fbc-on-home): profiles, groups and search keep their feeds. */
 html.fbc-hide-home-feed.fbc-on-home div[role="feed"],
-html.fbc-hide-home-feed.fbc-on-home [data-pagelet^="FeedUnit_"] {
+html.fbc-hide-home-feed.fbc-on-home [data-pagelet^="FeedUnit_"],
+html:not(.fbc-ready) div[role="feed"],
+html:not(.fbc-ready) [data-pagelet^="FeedUnit_"] {
   display: none !important;
 }
 
 html.fbc-hide-watch a[href="/watch/"],
 html.fbc-hide-watch a[href^="/watch/?"],
 html.fbc-hide-watch a[href$="facebook.com/watch/"],
-html.fbc-hide-watch [aria-label="Watch"] {
+html.fbc-hide-watch [aria-label="Watch"],
+html:not(.fbc-ready) a[href="/watch/"],
+html:not(.fbc-ready) a[href^="/watch/?"],
+html:not(.fbc-ready) a[href$="facebook.com/watch/"],
+html:not(.fbc-ready) [aria-label="Watch"] {
   display: none !important;
 }
 
@@ -51,7 +77,12 @@ html.fbc-hide-groups-suggestions [aria-label*="Suggested for you" i],
 html.fbc-hide-groups-suggestions [aria-label*="Gợi ý cho bạn" i],
 html.fbc-hide-groups-suggestions [aria-label*="People You May Know" i],
 html.fbc-hide-groups-suggestions [aria-label*="Những người bạn có thể biết" i],
-html.fbc-hide-groups-suggestions [data-pagelet="ProfileTilesFeed_0"] {
+html.fbc-hide-groups-suggestions [data-pagelet="ProfileTilesFeed_0"],
+html:not(.fbc-ready) [aria-label*="Suggested for you" i],
+html:not(.fbc-ready) [aria-label*="Gợi ý cho bạn" i],
+html:not(.fbc-ready) [aria-label*="People You May Know" i],
+html:not(.fbc-ready) [aria-label*="Những người bạn có thể biết" i],
+html:not(.fbc-ready) [data-pagelet="ProfileTilesFeed_0"] {
   display: none !important;
 }
 
