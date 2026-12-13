@@ -39,7 +39,19 @@ const FEED_HTML = `
     <div data-pagelet="FeedUnit_5" id="unit-long-text">
       <div role="article"><span>I wrote a long post that mentions people you may know, and it should stay visible.</span></div>
     </div>
-  </div>`;
+    <div data-pagelet="FeedUnit_6" id="unit-reels-block">
+      <div><h3>Reels and short videos</h3>
+        <a href="/reel/1">one</a><a href="/reel/2">two</a><a href="/reel/3">three</a>
+      </div>
+    </div>
+    <div id="item-reels-carousel">
+      <div><a href="/reel/4">four</a><a href="/reel/5">five</a></div>
+    </div>
+    <div id="item-post-about-reels">
+      <div role="article"><span>Reels and short videos</span><p>My post about reels</p></div>
+    </div>
+  </div>
+  <div role="region" id="region-reels-vi"><h2>Reels và video ngắn</h2><span>x</span></div>`;
 
 function pageHtml(body) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CONTENT_CSS}</style></head>
@@ -123,7 +135,17 @@ test("default settings hide stories and ads without collateral damage", async ()
   await open("https://www.facebook.com/");
   await assertVisible(["#stories", "#unit-ad", "#unit-obfuscated"], false);
   await assertVisible(
-    ["#region-feed-vi", "#region-settings", "#region-info", "#unit-normal", "#comment", "#unit-reel"],
+    [
+      "#region-feed-vi",
+      "#region-settings",
+      "#region-info",
+      "#unit-normal",
+      "#comment",
+      "#unit-reel",
+      "#unit-reels-block",
+      "#item-reels-carousel",
+      "#region-reels-vi",
+    ],
     true
   );
 });
@@ -166,6 +188,33 @@ test("settings changes apply live and can be reverted", async () => {
   await settle();
   await assertVisible(["#unit-ad", "#unit-obfuscated", "#stories"], true);
   await assertVisible(["#unit-reel"], false);
+});
+
+test("hide reels also hides the 'Reels and short videos' block", async () => {
+  await open("https://www.facebook.com/", { settings: { hideReels: true } });
+  await assertVisible(
+    ["#unit-reel", "#unit-reels-block", "#item-reels-carousel", "#region-reels-vi"],
+    false
+  );
+  // A post whose own text says "Reels and short videos" is a post, not the block.
+  await assertVisible(["#item-post-about-reels", "#unit-normal"], true);
+  await assertVisible(["#feed"], true);
+
+  // A block streamed in later: container first, heading and links afterwards.
+  await page.evaluate(() => {
+    document.getElementById("feed").insertAdjacentHTML("beforeend", '<div id="item-late"><div id="late-inner"><p>loading…</p></div></div>');
+  });
+  await settle();
+  await assertVisible(["#item-late"], true);
+  await page.evaluate(() => {
+    document.getElementById("late-inner").insertAdjacentHTML("beforeend", "<span>Reels</span>");
+  });
+  await settle();
+  await assertVisible(["#item-late"], false);
+
+  await page.evaluate(() => window.__fbcSet({ hideReels: false }));
+  await settle();
+  await assertVisible(["#unit-reels-block", "#item-reels-carousel", "#region-reels-vi", "#item-late"], true);
 });
 
 test("hide home feed only applies on the home page", async () => {

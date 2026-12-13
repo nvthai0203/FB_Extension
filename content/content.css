@@ -14,7 +14,9 @@ html.fbc-hide-stories [aria-label="Story tray" i] {
 html.fbc-hide-reels a[href="/reels/"],
 html.fbc-hide-reels a[href^="/reels/?"],
 html.fbc-hide-reels a[href$="facebook.com/reels/"],
-html.fbc-hide-reels [aria-label="Reels"] {
+html.fbc-hide-reels [aria-label="Reels"],
+html.fbc-hide-reels [aria-label="Reels and short videos" i],
+html.fbc-hide-reels [aria-label="Reels và video ngắn" i] {
   display: none !important;
 }
 
