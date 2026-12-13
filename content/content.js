@@ -22,7 +22,10 @@
 
   const ARTICLE_SEL = 'div[role="article"]';
   const REGION_SEL = 'div[role="region"]';
+  const FEED_SEL = 'div[role="feed"]';
   const FEED_UNIT_SEL = '[data-pagelet^="FeedUnit"]';
+  /** A feed item: a FeedUnit pagelet, or any direct child of the feed. */
+  const FEED_ITEM_SEL = `${FEED_UNIT_SEL}, ${FEED_SEL} > *`;
 
   const SPONSORED_MARKER_SEL =
     '[aria-label="Sponsored"], [aria-label="Được tài trợ"], a[href*="/ads/about"]';
@@ -48,7 +51,20 @@
     "nhóm gợi ý",
   ];
   /** Only short headings are checked, so ordinary posts quoting a hint are left alone. */
-  const SUGGESTION_HEADING_MAX_LEN = 60;
+  const HEADING_MAX_LEN = 60;
+  const HEADING_SEL = "h2, h3, h4, span";
+
+  /** Headings of the "Reels and short videos" feed block (exact match, lowercase). */
+  const REELS_HEADINGS = new Set([
+    "reels",
+    "reels and short videos",
+    "short videos",
+    "reels và video ngắn",
+    "video ngắn",
+  ]);
+  const REEL_LINK_SEL = 'a[href*="/reel/"]';
+  /** A block with this many reel links of its own (not in a post) is a Reels carousel. */
+  const REELS_BLOCK_MIN_LINKS = 2;
 
   let settings = { ...DEFAULT_SETTINGS };
   let ready = false;
@@ -112,6 +128,26 @@
     return false;
   }
 
+  /** The feed item (direct feed child or FeedUnit pagelet) containing `el`, if any. */
+  function feedItemOf(el) {
+    const unit = el.closest(FEED_UNIT_SEL);
+    if (unit) return unit;
+    if (!el.closest(FEED_SEL)) return null;
+    let node = el;
+    while (node.parentElement && !node.parentElement.matches(FEED_SEL)) {
+      node = node.parentElement;
+    }
+    return node.parentElement ? node : null;
+  }
+
+  function countOwn(container, selector, limit) {
+    let count = 0;
+    for (const el of container.querySelectorAll(selector)) {
+      if (belongsTo(container, el) && ++count >= limit) break;
+    }
+    return count;
+  }
+
   /** Element to hide for a post: its feed-unit wrapper if any, to avoid gaps. */
   function hideTargetFor(article) {
     return article.closest(FEED_UNIT_SEL) || article;
@@ -153,24 +189,54 @@
     return false;
   }
 
-  function hasSuggestionHeading(container) {
-    for (const el of container.querySelectorAll("h2, h3, h4, span")) {
+  /** True if a short heading-like text of `container` itself satisfies `test`. */
+  function hasOwnHeading(container, test) {
+    for (const el of container.querySelectorAll(HEADING_SEL)) {
       const raw = el.textContent;
-      if (!raw || raw.length > SUGGESTION_HEADING_MAX_LEN) continue;
+      if (!raw || raw.length > HEADING_MAX_LEN) continue;
       if (!belongsTo(container, el)) continue;
-      const text = normalize(raw).toLowerCase();
-      if (SUGGESTION_HINTS.some((hint) => text.includes(hint))) return true;
+      if (test(normalize(raw).toLowerCase())) return true;
     }
     return false;
   }
 
+  function hasSuggestionHeading(container) {
+    return hasOwnHeading(container, (text) =>
+      SUGGESTION_HINTS.some((hint) => text.includes(hint))
+    );
+  }
+
+  /**
+   * "Reels and short videos" block: not a post (no role="article"), but a
+   * carousel with a Reels heading and/or several reel links of its own.
+   */
+  function isReelsBlock(container) {
+    const label = normalize(container.getAttribute("aria-label") || "").toLowerCase();
+    if (REELS_HEADINGS.has(label)) return true;
+    if (countOwn(container, REEL_LINK_SEL, REELS_BLOCK_MIN_LINKS) >= REELS_BLOCK_MIN_LINKS) {
+      return true;
+    }
+    return hasOwnHeading(container, (text) => REELS_HEADINGS.has(text));
+  }
+
   function classifyArticle(article) {
     if (settings.hideAds && isSponsored(article)) return "ads";
-    if (settings.hideReels && hasOwn(article, 'a[href*="/reel/"]')) return "reels";
+    if (settings.hideReels && hasOwn(article, REEL_LINK_SEL)) return "reels";
     if (settings.hideGroupsSuggestions && hasSuggestionHeading(article)) {
       return "suggestions";
     }
     return null;
+  }
+
+  /** Classify a non-post block: a region or a feed item. */
+  function classifyBlock(block) {
+    if (settings.hideReels && isReelsBlock(block)) return "reels";
+    if (settings.hideGroupsSuggestions && hasSuggestionHeading(block)) return "suggestions";
+    return null;
+  }
+
+  function blockScanEnabled() {
+    return settings.hideReels || settings.hideGroupsSuggestions;
   }
 
   // ---------------------------------------------------------------------------
@@ -178,41 +244,44 @@
   // ---------------------------------------------------------------------------
 
   /** Collect the container(s) around `el` — content often streams into an existing post. */
-  function collectAncestors(el, articles, regions) {
+  function collectAncestors(el, articles, blocks) {
     const article = topLevelArticleOf(el);
     if (article) articles.add(article);
-    if (settings.hideGroupsSuggestions) {
+    if (blockScanEnabled()) {
       const region = el.closest(REGION_SEL);
-      if (region) regions.add(region);
+      if (region) blocks.add(region);
+      const item = feedItemOf(el);
+      if (item) blocks.add(item);
     }
   }
 
   /** Collect `el` itself and every candidate container inside it. */
-  function collectSubtree(el, articles, regions) {
+  function collectSubtree(el, articles, blocks) {
     if (el.matches(ARTICLE_SEL) && isTopLevelArticle(el)) articles.add(el);
     for (const article of el.querySelectorAll(ARTICLE_SEL)) {
       if (isTopLevelArticle(article)) articles.add(article);
     }
-    if (settings.hideGroupsSuggestions) {
-      if (el.matches(REGION_SEL)) regions.add(el);
-      el.querySelectorAll(REGION_SEL).forEach((region) => regions.add(region));
+    if (blockScanEnabled()) {
+      const blockSel = `${REGION_SEL}, ${FEED_ITEM_SEL}`;
+      if (el.matches(blockSel)) blocks.add(el);
+      el.querySelectorAll(blockSel).forEach((block) => blocks.add(block));
     }
   }
 
   function hideDynamicContent(fullScan) {
     const articles = new Set();
-    const regions = new Set();
+    const blocks = new Set(); // regions and feed items
 
     if (fullScan) {
       if (document.documentElement) {
-        collectSubtree(document.documentElement, articles, regions);
+        collectSubtree(document.documentElement, articles, blocks);
       }
     } else {
       for (const el of pendingTouched) {
-        if (el.isConnected) collectAncestors(el, articles, regions);
+        if (el.isConnected) collectAncestors(el, articles, blocks);
       }
       for (const el of pendingAdded) {
-        if (el.isConnected) collectSubtree(el, articles, regions);
+        if (el.isConnected) collectSubtree(el, articles, blocks);
       }
     }
 
@@ -225,9 +294,10 @@
       const reason = classifyArticle(article);
       if (reason) toHide.push([target, reason]);
     }
-    for (const region of regions) {
-      if (isAlreadyHidden(region)) continue;
-      if (hasSuggestionHeading(region)) toHide.push([region, "suggestions"]);
+    for (const block of blocks) {
+      if (isAlreadyHidden(block) || block.id === PLACEHOLDER_ID) continue;
+      const reason = classifyBlock(block);
+      if (reason) toHide.push([block, reason]);
     }
 
     for (const [el, reason] of toHide) markHidden(el, reason);

@@ -8,7 +8,7 @@ Chrome extension (Manifest V3) giúp ẩn các thành phần gây xao nhãng tr�
 |---|---|---|
 | Ẩn tin (Stories) | Thanh Stories trên đầu feed | Bật |
 | Ẩn quảng cáo | Bài Sponsored / Được tài trợ | Bật |
-| Ẩn Reels | Lối tắt Reels + bài Reels trong feed | Tắt |
+| Ẩn Reels | Lối tắt Reels, bài Reels và khối «Reels and short videos» trong feed | Tắt |
 | Ẩn cột phải | Right rail (contacts, ads…) | Tắt |
 | Ẩn khung chat | Popup Messenger góc phải | Tắt |
 | Ẩn bảng tin | Chế độ tập trung — ẩn feed ở trang chủ (trang cá nhân, nhóm, tìm kiếm vẫn hiện) | Tắt |
@@ -56,7 +56,7 @@ npm test                          # chạy test trên trang Facebook giả lập
 ## Cách hoạt động
 
 - Các khối ổn định (Stories, cột phải, Watch…) được ẩn bằng CSS dựa trên class gắn vào thẻ `<html>`. Selector dùng so khớp `aria-label` chính xác để không ẩn nhầm vùng khác.
-- Quảng cáo, Reels trong feed và khối gợi ý được phát hiện bằng `MutationObserver`, dựa trên `aria-label`, `data-pagelet` và chữ «Sponsored» / «Được tài trợ» — tránh phụ thuộc class name bị Facebook đổi thường xuyên.
+- Quảng cáo, Reels trong feed (cả khối «Reels and short videos» — nhận theo tiêu đề hoặc từ 2 link `/reel/` trở lên không thuộc bài viết nào) và khối gợi ý được phát hiện bằng `MutationObserver`, dựa trên `aria-label`, `data-pagelet` và chữ «Sponsored» / «Được tài trợ» — tránh phụ thuộc class name bị Facebook đổi thường xuyên.
 - Observer chỉ xử lý phần DOM vừa thay đổi (node mới thêm và bài viết chứa chúng), gộp theo từng frame; mọi thao tác đọc DOM chạy trước khi ghi để tránh tính lại layout liên tục. Comment (bài viết lồng trong bài viết) không được tính khi phân loại bài cha.
 
 ## Lưu ý
