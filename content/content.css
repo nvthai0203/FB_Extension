@@ -1,20 +1,20 @@
-/* Structural hides driven by data attributes on <html> */
+/*
+ * Structural hides driven by classes on <html> (set by content.js).
+ * Prefer exact aria-label matches: substring matches such as
+ * [aria-label*="Tin" i] also catch "Bảng tin", "Thông tin", "Settings"…
+ */
 
 html.fbc-hide-stories [data-pagelet="Stories"],
 html.fbc-hide-stories [aria-label="Stories"],
 html.fbc-hide-stories [aria-label="Tin"],
-html.fbc-hide-stories [aria-label*="Stories" i],
-html.fbc-hide-stories [aria-label*="story tray" i],
-html.fbc-hide-stories div[role="region"][aria-label*="Stories" i],
-html.fbc-hide-stories div[role="region"][aria-label*="Tin" i] {
+html.fbc-hide-stories [aria-label="Story tray" i] {
   display: none !important;
 }
 
 html.fbc-hide-reels a[href="/reels/"],
-html.fbc-hide-reels a[href*="/reels/?"],
-html.fbc-hide-reels a[href^="/reel/"],
-html.fbc-hide-reels [aria-label="Reels"],
-html.fbc-hide-reels [aria-label*="Reels" i] {
+html.fbc-hide-reels a[href^="/reels/?"],
+html.fbc-hide-reels a[href$="facebook.com/reels/"],
+html.fbc-hide-reels [aria-label="Reels"] {
   display: none !important;
 }
 
@@ -26,23 +26,22 @@ html.fbc-hide-right-rail div[role="complementary"] {
 
 html.fbc-hide-chat div[aria-label*="Chat" i][role="complementary"],
 html.fbc-hide-chat div[data-pagelet="ChatTab"],
-html.fbc-hide-chat div[aria-label*="Tin nhắn" i],
 html.fbc-hide-chat #ChatTabsPagelet,
 html.fbc-hide-chat div[aria-label="New message"],
 html.fbc-hide-chat div[aria-label="Tin nhắn mới"] {
   display: none !important;
 }
 
-html.fbc-hide-home-feed div[role="feed"],
-html.fbc-hide-home-feed [data-pagelet="FeedUnit_0"],
-html.fbc-hide-home-feed [data-pagelet^="FeedUnit_"] {
+/* Only on the home route (fbc-on-home): profiles, groups and search keep their feeds. */
+html.fbc-hide-home-feed.fbc-on-home div[role="feed"],
+html.fbc-hide-home-feed.fbc-on-home [data-pagelet^="FeedUnit_"] {
   display: none !important;
 }
 
 html.fbc-hide-watch a[href="/watch/"],
-html.fbc-hide-watch a[href*="/watch/?"],
-html.fbc-hide-watch [aria-label="Watch"],
-html.fbc-hide-watch [aria-label="Video"] {
+html.fbc-hide-watch a[href^="/watch/?"],
+html.fbc-hide-watch a[href$="facebook.com/watch/"],
+html.fbc-hide-watch [aria-label="Watch"] {
   display: none !important;
 }
 
@@ -57,8 +56,6 @@ html.fbc-hide-groups-suggestions [data-pagelet="ProfileTilesFeed_0"] {
 /* Dynamically marked nodes */
 .fbc-hidden {
   display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
 }
 
 .fbc-feed-placeholder {

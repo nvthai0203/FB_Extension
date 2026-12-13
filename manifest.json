@@ -1,17 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "FB Clean — Tùy chỉnh giao diện Facebook",
-  "version": "1.0.0",
-  "description": "Ẩn tin (Stories), quảng cáo, Reels, cột phải và các thành phần gây xao nhãng trên Facebook.",
+  "name": "__MSG_extName__",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "vi",
   "permissions": ["storage"],
-  "host_permissions": [
-    "*://*.facebook.com/*",
-    "*://*.fb.com/*",
-    "*://*.messenger.com/*"
-  ],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "FB Clean",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -23,17 +19,10 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "background": {
-    "service_worker": "background/service-worker.js"
-  },
   "content_scripts": [
     {
-      "matches": [
-        "*://*.facebook.com/*",
-        "*://*.fb.com/*",
-        "*://*.messenger.com/*"
-      ],
-      "js": ["content/content.js"],
+      "matches": ["*://*.facebook.com/*"],
+      "js": ["shared/defaults.js", "content/content.js"],
       "css": ["content/content.css"],
       "run_at": "document_start"
     }
