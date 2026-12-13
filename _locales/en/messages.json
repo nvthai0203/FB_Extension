@@ -1,0 +1,92 @@
+{
+  "langCode": {
+    "message": "en"
+  },
+  "extName": {
+    "message": "FB Clean — Customize Facebook"
+  },
+  "extDescription": {
+    "message": "Hide Stories, ads, Reels, the right rail and other distractions on Facebook."
+  },
+  "actionTitle": {
+    "message": "FB Clean"
+  },
+  "popupSubtitle": {
+    "message": "Customize the Facebook interface"
+  },
+  "resetLabel": {
+    "message": "Restore default settings"
+  },
+  "resetButton": {
+    "message": "Reset"
+  },
+  "hideStoriesTitle": {
+    "message": "Hide Stories"
+  },
+  "hideStoriesDesc": {
+    "message": "Stories tray at the top of the feed"
+  },
+  "hideAdsTitle": {
+    "message": "Hide ads"
+  },
+  "hideAdsDesc": {
+    "message": "Sponsored posts"
+  },
+  "hideReelsTitle": {
+    "message": "Hide Reels"
+  },
+  "hideReelsDesc": {
+    "message": "Reels shortcut and Reels posts in the feed"
+  },
+  "hideRightRailTitle": {
+    "message": "Hide right rail"
+  },
+  "hideRightRailDesc": {
+    "message": "Contacts, sidebar ads…"
+  },
+  "hideChatTitle": {
+    "message": "Hide chat"
+  },
+  "hideChatDesc": {
+    "message": "Messenger popups in the corner"
+  },
+  "hideHomeFeedTitle": {
+    "message": "Hide News Feed"
+  },
+  "hideHomeFeedDesc": {
+    "message": "Focus mode — hide the home page feed"
+  },
+  "hideGroupsSuggestionsTitle": {
+    "message": "Hide suggestions"
+  },
+  "hideGroupsSuggestionsDesc": {
+    "message": "Suggested groups / People you may know"
+  },
+  "hideWatchTitle": {
+    "message": "Hide Watch"
+  },
+  "hideWatchDesc": {
+    "message": "Video / Watch shortcut in the menu"
+  },
+  "statusLoading": {
+    "message": "Loading…"
+  },
+  "statusReady": {
+    "message": "Ready"
+  },
+  "statusUpdated": {
+    "message": "Updated"
+  },
+  "statusReset": {
+    "message": "Defaults restored"
+  },
+  "statusError": {
+    "message": "Error: could not save settings"
+  },
+  "footerHint": {
+    "message": "Reload the Facebook tab if nothing changes"
+  },
+  "feedPlaceholder": {
+    "message": "Your News Feed is hidden by FB Clean. Turn off “Hide News Feed” in the popup to show it again."
+  }
+}

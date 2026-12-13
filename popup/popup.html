@@ -12,86 +12,87 @@
         <img src="../icons/icon48.png" alt="" width="28" height="28" />
         <div>
           <h1>FB Clean</h1>
-          <p>Tùy chỉnh giao diện Facebook</p>
+          <p data-i18n="popupSubtitle">Tùy chỉnh giao diện Facebook</p>
         </div>
       </div>
-      <label class="master">
-        <span>Bật tất cả mặc định</span>
-        <button type="button" id="btn-defaults" class="linkish">Đặt lại</button>
-      </label>
+      <div class="master">
+        <span data-i18n="resetLabel">Khôi phục cài đặt mặc định</span>
+        <button type="button" id="btn-defaults" class="linkish" data-i18n="resetButton">Đặt lại</button>
+      </div>
     </header>
 
     <main class="list" id="toggles">
       <label class="row">
         <div>
-          <strong>Ẩn tin (Stories)</strong>
-          <span>Thanh tin trên đầu bảng tin</span>
+          <strong data-i18n="hideStoriesTitle">Ẩn tin (Stories)</strong>
+          <span data-i18n="hideStoriesDesc">Thanh tin trên đầu bảng tin</span>
         </div>
         <input type="checkbox" data-key="hideStories" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn quảng cáo</strong>
-          <span>Bài «Được tài trợ» / Sponsored</span>
+          <strong data-i18n="hideAdsTitle">Ẩn quảng cáo</strong>
+          <span data-i18n="hideAdsDesc">Bài «Được tài trợ» / Sponsored</span>
         </div>
         <input type="checkbox" data-key="hideAds" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn Reels</strong>
-          <span>Mục Reels trên menu và trong feed</span>
+          <strong data-i18n="hideReelsTitle">Ẩn Reels</strong>
+          <span data-i18n="hideReelsDesc">Mục Reels trên menu và trong feed</span>
         </div>
         <input type="checkbox" data-key="hideReels" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn cột phải</strong>
-          <span>Contacts, quảng cáo sidebar…</span>
+          <strong data-i18n="hideRightRailTitle">Ẩn cột phải</strong>
+          <span data-i18n="hideRightRailDesc">Contacts, quảng cáo sidebar…</span>
         </div>
         <input type="checkbox" data-key="hideRightRail" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn khung chat</strong>
-          <span>Popup Messenger góc phải</span>
+          <strong data-i18n="hideChatTitle">Ẩn khung chat</strong>
+          <span data-i18n="hideChatDesc">Popup Messenger góc phải</span>
         </div>
         <input type="checkbox" data-key="hideChat" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn bảng tin</strong>
-          <span>Chế độ tập trung — ẩn toàn bộ feed</span>
+          <strong data-i18n="hideHomeFeedTitle">Ẩn bảng tin</strong>
+          <span data-i18n="hideHomeFeedDesc">Chế độ tập trung — ẩn feed ở trang chủ</span>
         </div>
         <input type="checkbox" data-key="hideHomeFeed" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn gợi ý</strong>
-          <span>Nhóm / người bạn có thể biết</span>
+          <strong data-i18n="hideGroupsSuggestionsTitle">Ẩn gợi ý</strong>
+          <span data-i18n="hideGroupsSuggestionsDesc">Nhóm / người bạn có thể biết</span>
         </div>
         <input type="checkbox" data-key="hideGroupsSuggestions" />
       </label>
 
       <label class="row">
         <div>
-          <strong>Ẩn Watch</strong>
-          <span>Lối tắt Video / Watch trên menu</span>
+          <strong data-i18n="hideWatchTitle">Ẩn Watch</strong>
+          <span data-i18n="hideWatchDesc">Lối tắt Video / Watch trên menu</span>
         </div>
         <input type="checkbox" data-key="hideWatch" />
       </label>
     </main>
 
     <footer class="footer">
-      <span id="status">Đang tải…</span>
-      <span>Làm mới tab Facebook nếu chưa thấy thay đổi</span>
+      <span id="status" role="status" aria-live="polite" data-i18n="statusLoading">Đang tải…</span>
+      <span data-i18n="footerHint">Làm mới tab Facebook nếu chưa thấy thay đổi</span>
     </footer>
 
+    <script src="../shared/defaults.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

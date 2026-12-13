@@ -1,0 +1,92 @@
+{
+  "langCode": {
+    "message": "vi"
+  },
+  "extName": {
+    "message": "FB Clean — Tùy chỉnh giao diện Facebook"
+  },
+  "extDescription": {
+    "message": "Ẩn tin (Stories), quảng cáo, Reels, cột phải và các thành phần gây xao nhãng trên Facebook."
+  },
+  "actionTitle": {
+    "message": "FB Clean"
+  },
+  "popupSubtitle": {
+    "message": "Tùy chỉnh giao diện Facebook"
+  },
+  "resetLabel": {
+    "message": "Khôi phục cài đặt mặc định"
+  },
+  "resetButton": {
+    "message": "Đặt lại"
+  },
+  "hideStoriesTitle": {
+    "message": "Ẩn tin (Stories)"
+  },
+  "hideStoriesDesc": {
+    "message": "Thanh tin trên đầu bảng tin"
+  },
+  "hideAdsTitle": {
+    "message": "Ẩn quảng cáo"
+  },
+  "hideAdsDesc": {
+    "message": "Bài «Được tài trợ» / Sponsored"
+  },
+  "hideReelsTitle": {
+    "message": "Ẩn Reels"
+  },
+  "hideReelsDesc": {
+    "message": "Mục Reels trên menu và trong feed"
+  },
+  "hideRightRailTitle": {
+    "message": "Ẩn cột phải"
+  },
+  "hideRightRailDesc": {
+    "message": "Contacts, quảng cáo sidebar…"
+  },
+  "hideChatTitle": {
+    "message": "Ẩn khung chat"
+  },
+  "hideChatDesc": {
+    "message": "Popup Messenger góc phải"
+  },
+  "hideHomeFeedTitle": {
+    "message": "Ẩn bảng tin"
+  },
+  "hideHomeFeedDesc": {
+    "message": "Chế độ tập trung — ẩn feed ở trang chủ"
+  },
+  "hideGroupsSuggestionsTitle": {
+    "message": "Ẩn gợi ý"
+  },
+  "hideGroupsSuggestionsDesc": {
+    "message": "Nhóm / người bạn có thể biết"
+  },
+  "hideWatchTitle": {
+    "message": "Ẩn Watch"
+  },
+  "hideWatchDesc": {
+    "message": "Lối tắt Video / Watch trên menu"
+  },
+  "statusLoading": {
+    "message": "Đang tải…"
+  },
+  "statusReady": {
+    "message": "Sẵn sàng"
+  },
+  "statusUpdated": {
+    "message": "Đã cập nhật"
+  },
+  "statusReset": {
+    "message": "Đã đặt lại mặc định"
+  },
+  "statusError": {
+    "message": "Lỗi: không lưu được cài đặt"
+  },
+  "footerHint": {
+    "message": "Làm mới tab Facebook nếu chưa thấy thay đổi"
+  },
+  "feedPlaceholder": {
+    "message": "Bảng tin đang được ẩn bởi FB Clean. Tắt tùy chọn «Ẩn bảng tin» trong popup để hiện lại."
+  }
+}

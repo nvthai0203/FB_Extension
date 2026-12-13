@@ -71,6 +71,18 @@ body {
   font: inherit;
 }
 
+.linkish:disabled,
+.row input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.linkish:focus-visible,
+.row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .linkish:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -120,7 +132,6 @@ body {
   border-radius: 999px;
   background: #2c3948;
   position: relative;
-  outline: none;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -157,4 +168,8 @@ body {
 #status {
   color: var(--ok);
   font-weight: 600;
+}
+
+#status.error {
+  color: #f0645a;
 }
