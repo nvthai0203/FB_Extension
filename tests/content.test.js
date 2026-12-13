@@ -58,8 +58,12 @@ function pageHtml(body) {
     <body>${body}</body></html>`;
 }
 
-/** Minimal chrome.* stub; window.__fbcSet(changes) simulates a popup write. */
-function chromeStub(initial) {
+/**
+ * Minimal chrome.* stub; window.__fbcSet(changes) simulates a popup write.
+ * storage: "auto" answers right away, "hold" waits for window.__fbcResolveStorage(),
+ * "never" never answers.
+ */
+function chromeStub({ settings: initial, storage: mode }) {
   const store = { ...initial };
   const listeners = [];
   window.chrome = {
@@ -67,7 +71,9 @@ function chromeStub(initial) {
     storage: {
       sync: {
         get(defaults, cb) {
-          setTimeout(() => cb({ ...defaults, ...store }), 0);
+          const answer = () => cb({ ...defaults, ...store });
+          if (mode === "hold") window.__fbcResolveStorage = answer;
+          else if (mode !== "never") setTimeout(answer, 0);
         },
       },
       onChanged: { addListener: (fn) => listeners.push(fn) },
@@ -93,12 +99,12 @@ after(async () => {
   await browser?.close();
 });
 
-async function open(url, { settings = {}, body = FEED_HTML } = {}) {
+async function open(url, { settings = {}, body = FEED_HTML, storage = "auto" } = {}) {
   page = await browser.newPage();
   await page.route("https://www.facebook.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: pageHtml(body) })
   );
-  await page.addInitScript(chromeStub, settings);
+  await page.addInitScript(chromeStub, { settings, storage });
   await page.addInitScript({ content: `${DEFAULTS_JS}\n${CONTENT_JS}` });
   await page.goto(url);
   await settle();
@@ -235,4 +241,43 @@ test("hide home feed only applies on the home page", async () => {
   await open("https://www.facebook.com/groups/123", { settings: { hideHomeFeed: true } });
   await assertVisible(["#feed"], true);
   assert.equal(await page.locator("#fbc-feed-placeholder").count(), 0);
+});
+
+test("nothing hideable flashes before settings are loaded", async () => {
+  await open("https://www.facebook.com/", {
+    settings: { hideStories: false },
+    storage: "hold",
+  });
+  // Page is parsed and painted, settings still pending: stories must not show.
+  await assertVisible(["#stories", "#feed"], false);
+  await assertVisible(["#region-feed-vi"], true);
+
+  await page.evaluate(() => window.__fbcResolveStorage());
+  await settle();
+  // User turned Stories hiding off: shown once settings are known.
+  await assertVisible(["#stories", "#feed", "#unit-normal"], true);
+  await assertVisible(["#unit-ad"], false);
+});
+
+test("falls back to defaults if storage never answers", async () => {
+  await open("https://www.facebook.com/", { storage: "never" });
+  await assertVisible(["#feed"], false);
+  await page.waitForFunction(() => document.documentElement.classList.contains("fbc-ready"));
+  await settle();
+  await assertVisible(["#feed", "#unit-normal"], true);
+  await assertVisible(["#stories", "#unit-ad"], false);
+});
+
+test("classes are restored if the page rewrites <html class>", async () => {
+  await open("https://www.facebook.com/", { settings: { hideRightRail: true } });
+  await page.evaluate(() => {
+    document.documentElement.className = "__fb-light-mode";
+  });
+  await settle();
+  const classes = await page.evaluate(() => [...document.documentElement.classList]);
+  for (const name of ["__fb-light-mode", "fbc-ready", "fbc-hide-stories", "fbc-hide-right-rail", "fbc-on-home"]) {
+    assert.ok(classes.includes(name), `<html> should keep class ${name}: ${classes}`);
+  }
+  await assertVisible(["#stories"], false);
+  await assertVisible(["#feed"], true);
 });

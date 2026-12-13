@@ -15,6 +15,14 @@
   };
   /** Set on <html> while the current route is the home feed. */
   const HOME_CLASS = "fbc-on-home";
+  /**
+   * Set on <html> once settings are loaded. Until then content.css hides every
+   * element it can hide (html:not(.fbc-ready) …), so nothing flashes while
+   * chrome.storage is read asynchronously.
+   */
+  const READY_CLASS = "fbc-ready";
+  /** If storage never answers, fall back to defaults so the page is not stuck hidden. */
+  const SETTINGS_TIMEOUT_MS = 1500;
 
   const HIDDEN_CLASS = "fbc-hidden";
   const HIDDEN_ATTR = "data-fbc-hidden";
@@ -68,6 +76,7 @@
 
   let settings = { ...DEFAULT_SETTINGS };
   let ready = false;
+  let watchingRootClass = false;
 
   // Work queued by the MutationObserver, processed once per animation frame.
   const pendingAdded = new Set(); // added elements: scan them and their subtree
@@ -89,10 +98,19 @@
   function applyRootClasses() {
     const root = document.documentElement;
     if (!root) return;
+    // classList.toggle(name, force) is a no-op when the state already matches,
+    // so this does not feed back into the attribute observer below.
     for (const [key, className] of Object.entries(CLASS_MAP)) {
       root.classList.toggle(className, Boolean(settings[key]));
     }
     root.classList.toggle(HOME_CLASS, isHomePath());
+    root.classList.toggle(READY_CLASS, ready);
+
+    // Re-apply our classes if the page rewrites <html class="…">.
+    if (!watchingRootClass) {
+      observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+      watchingRootClass = true;
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -356,7 +374,7 @@
   const observer = new MutationObserver((mutations) => {
     if (!ready) return;
     for (const mutation of mutations) {
-      if (mutation.addedNodes.length === 0) continue;
+      if (mutation.type !== "childList" || mutation.addedNodes.length === 0) continue;
       if (mutation.target.nodeType === Node.ELEMENT_NODE) {
         pendingTouched.add(mutation.target);
       }
@@ -385,9 +403,24 @@
   // Observe the document itself: at document_start <html> may not exist yet.
   observer.observe(document, { childList: true, subtree: true });
 
-  chrome.storage.sync.get(DEFAULT_SETTINGS, (result) => {
+  function onSettingsLoaded(result) {
     settings = { ...DEFAULT_SETTINGS, ...result };
     ready = true;
     applyFull();
-  });
+  }
+
+  const fallbackTimer = setTimeout(() => {
+    if (!ready) onSettingsLoaded({});
+  }, SETTINGS_TIMEOUT_MS);
+
+  try {
+    chrome.storage.sync.get(DEFAULT_SETTINGS, (result) => {
+      clearTimeout(fallbackTimer);
+      onSettingsLoaded(chrome.runtime?.lastError ? {} : result);
+    });
+  } catch (err) {
+    // e.g. "Extension context invalidated" after the extension was reloaded.
+    clearTimeout(fallbackTimer);
+    onSettingsLoaded({});
+  }
 })();
