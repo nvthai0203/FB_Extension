@@ -44,8 +44,10 @@ scripts/check.js               # kiểm tra cú pháp, manifest, i18n
 
 ## Phát triển
 
+CI (GitHub Actions, `.github/workflows/ci.yml`) chạy `npm run lint` và `npm test` cho mọi PR và mỗi lần push lên `main`.
+
 ```bash
-npm install
+npm ci
 npx playwright install chromium   # lần đầu
 npm run lint                      # kiểm tra cú pháp JS, file trong manifest, chuỗi i18n
 npm test                          # chạy test trên trang Facebook giả lập (không cần mạng)
